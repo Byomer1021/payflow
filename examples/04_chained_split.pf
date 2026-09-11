@@ -1,0 +1,26 @@
+// Demonstrates the §4.4.2 per-step rounding rule.
+//
+// 9.99 USD split 30% split 18%, evaluated per-step (banker's rounding):
+//   9.99 * 0.70 = 6.993    -> rounds to  6.99 USD
+//   6.99 * 0.82 = 5.7318   -> rounds to  5.73 USD
+//
+// Evaluated once-at-end would be:
+//   9.99 * 0.70 * 0.82 = 5.73426  -> rounds to  5.73 USD
+//
+// (Both happen to land on 5.73 here; the divergence shows up on other
+//  combinations -- exercise for your D3 test program.)
+
+plan Pro {
+  price: 9.99 USD;
+  trial: 7 days;
+}
+
+fn netRevenue(p: money, platformCut: percent, vat: percent) -> money {
+  return p split platformCut split vat;
+}
+
+paywall Settlement {
+  default {
+    show Pro at netRevenue(9.99 USD, 30%, 18%);
+  }
+}

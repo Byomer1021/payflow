@@ -1,0 +1,7 @@
+// Missing semicolon after `period`.
+plan Pro {
+  price:  9.99 USD;
+  period: 1 month
+  trial:  7 days;
+  tier:   2;
+}

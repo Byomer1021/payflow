@@ -1,0 +1,36 @@
+// Exercises function calls, if/else, split chaining, and comparison.
+
+plan Basic {
+  price:  4.99 USD;
+  period: 1 month;
+  trial:  0 days;
+  tier:   1;
+}
+
+plan Pro {
+  price:  9.99 USD;
+  period: 1 month;
+  trial:  7 days;
+  tier:   2;
+}
+
+fn applyFees(gross: money, platformCut: percent, vat: percent) -> money {
+  return gross split platformCut split vat;
+}
+
+fn pickTrial(isPromo: bool) -> duration {
+  if (isPromo) {
+    return 14 days;
+  } else {
+    return 7 days;
+  }
+}
+
+paywall Promo {
+  when region == "US" {
+    show Pro at 7.99 USD with trial 14 days;
+  }
+  default {
+    show Basic;
+  }
+}

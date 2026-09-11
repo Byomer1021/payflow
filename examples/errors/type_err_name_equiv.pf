@@ -1,0 +1,27 @@
+// Demonstrates name equivalence for records.
+// Plan and RefundRule are structurally identical but distinct types.
+// Calling applyTaxes(r, rate) where r : RefundRule is rejected.
+
+record Plan {
+  name:   string;
+  price:  money;
+  period: duration;
+  trial:  duration;
+  tier:   int;
+}
+
+record RefundRule {
+  name:   string;
+  price:  money;
+  period: duration;
+  trial:  duration;
+  tier:   int;
+}
+
+fn applyTaxes(p: Plan, rate: percent) -> money {
+  return p.price split rate;
+}
+
+fn caller(r: RefundRule, rate: percent) -> money {
+  return applyTaxes(r, rate);
+}

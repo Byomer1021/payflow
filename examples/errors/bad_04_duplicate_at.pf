@@ -1,0 +1,13 @@
+// `show` allows at-most-one `at` clause.
+plan Pro {
+  price:  9.99 USD;
+  period: 1 month;
+  trial:  7 days;
+  tier:   2;
+}
+
+paywall Onboarding {
+  default {
+    show Pro at 8.99 EUR at 9.99 USD;
+  }
+}

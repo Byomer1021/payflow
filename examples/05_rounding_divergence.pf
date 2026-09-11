@@ -1,0 +1,30 @@
+// Proves the §4.4.2 per-step rounding rule by choosing percentages where
+// the two candidate rules actually disagree.
+//
+// 9.99 USD split 3% split 8%, evaluated PER-STEP (banker's rounding):
+//   9.99 * 0.97 = 9.6903    -> rounds to  9.69 USD
+//   9.69 * 0.92 = 8.9148    -> rounds to  8.91 USD
+//
+// Evaluated ONCE-AT-END would be:
+//   9.99 * 0.97 * 0.92 = 8.915076  -> rounds to  8.92 USD
+//
+// The interpreter prints 8.91, so PayFlow rounds per step -- exactly as
+// rule [SPLIT-CHAIN] in the specification requires.
+//
+// Compare with 04_chained_split.pf, where 30% and 18% happen to land on
+// the same figure under both rules and therefore prove nothing.
+
+plan Pro {
+  price: 9.99 USD;
+  trial: 7 days;
+}
+
+fn netRevenue(p: money, platformCut: percent, vat: percent) -> money {
+  return p split platformCut split vat;
+}
+
+paywall Settlement {
+  default {
+    show Pro at netRevenue(9.99 USD, 3%, 8%);
+  }
+}

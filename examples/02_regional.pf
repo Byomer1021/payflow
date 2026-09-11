@@ -1,0 +1,29 @@
+// Exercises records, regional routing, and the split operator.
+
+record Region {
+  code: string;
+  vat:  percent;
+}
+
+plan Pro {
+  price:  9.99 USD;
+  period: 1 month;
+  trial:  7 days;
+  tier:   2;
+}
+
+fn netRevenue(p: money, platformCut: percent, taxRate: percent) -> money {
+  return (p split platformCut) split taxRate;
+}
+
+paywall Onboarding {
+  when region == "EU" {
+    show Pro at 8.99 EUR with trial 14 days;
+  }
+  when region == "TR" {
+    show Pro at 199.00 TRY with trial 7 days;
+  }
+  default {
+    show Pro;
+  }
+}

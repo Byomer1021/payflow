@@ -1,0 +1,5 @@
+// `@` is not a legal character in PayFlow; lexer rejects.
+plan Pro {
+  price: 9.99 USD;
+  tier:  @ 2;
+}

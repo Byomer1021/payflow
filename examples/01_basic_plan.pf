@@ -1,0 +1,14 @@
+// Simplest valid PayFlow program: declare a plan and a paywall.
+
+plan Pro {
+  price:  9.99 USD;
+  period: 1 month;
+  trial:  7 days;
+  tier:   2;
+}
+
+paywall Onboarding {
+  default {
+    show Pro;
+  }
+}

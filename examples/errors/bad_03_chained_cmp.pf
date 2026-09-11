@@ -1,0 +1,4 @@
+// Chained comparisons are not allowed.
+fn check(a: int, b: int, c: int) -> bool {
+  return a < b < c;
+}

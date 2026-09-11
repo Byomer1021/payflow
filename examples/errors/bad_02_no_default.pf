@@ -1,0 +1,13 @@
+// `paywall` requires a `default` clause -- this one omits it.
+plan Pro {
+  price:  9.99 USD;
+  period: 1 month;
+  trial:  7 days;
+  tier:   2;
+}
+
+paywall Onboarding {
+  when region == "EU" {
+    show Pro;
+  }
+}
