@@ -1,0 +1,18 @@
+// There is no `else`, so for isPromo == false the function ends without a
+// price.  Refused, instead of failing for the first customer who has no promo.
+
+plan Pro {
+  price: 9.99 USD;
+}
+
+fn promoPrice(isPromo: bool) -> money {
+  if (isPromo) {
+    return Pro.price split 20%;
+  }
+}
+
+paywall Checkout {
+  default {
+    show Pro at promoPrice(region == "TR");
+  }
+}
