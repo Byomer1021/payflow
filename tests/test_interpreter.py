@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from parser import parse  # noqa: E402
-from type_checker import check as type_check  # noqa: E402
+from type_checker import PayflowTypeError, check as type_check  # noqa: E402
 from interpreter import (  # noqa: E402
     Interpreter, MoneyVal, RuntimeFault, round_money,
 )
@@ -115,17 +115,17 @@ class TestSplitSemantics(unittest.TestCase):
         """)
         self.assertIn("0.00 USD", out)
 
-    def test_percent_out_of_range_is_runtime_error(self):
+    def test_percent_out_of_range_is_refused_before_running(self):
         # The lexer accepts 200% as a percent literal (its pattern is
-        # just digits + optional decimals + %).  The type checker
-        # accepts it (it's syntactically a percent).  The interpreter
-        # catches the value-range constraint when split actually runs.
+        # just digits + optional decimals + %).  The course version found
+        # out when `split` ran.  Nothing calculates with percents, so the
+        # type checker can look at every literal and be done.
         src = """
             plan P { price: 100.00 USD; }
             fn f() -> money { return 100.00 USD split 200%; }
             paywall T { default { show P at f(); } }
         """
-        with self.assertRaises(RuntimeFault) as cm:
+        with self.assertRaises(PayflowTypeError) as cm:
             run(src)
         self.assertIn("outside the legal range", str(cm.exception))
 
@@ -216,7 +216,7 @@ class TestDivisionByZero(unittest.TestCase):
     def test_int_div_zero_is_runtime_error(self):
         src = """
             plan A { price: 1.00 USD; }
-            fn bad() -> int { return 1 / 0; }
+            fn bad() -> float { return 1 / 0; }
             paywall T { default { show A at (1 USD * bad()); } }
         """
         with self.assertRaises(RuntimeFault) as cm:

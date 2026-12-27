@@ -7,8 +7,9 @@ Pipeline (in order):
         ──[TypeChecker]──> AST (validated; no rewriting)
         ──[Interpreter]──> stdout (the `show` outputs of each paywall)
 
-Each phase has its own exception class; the driver translates any
-failure into a single-line stderr message and a non-zero exit status.
+Each phase has its own exception class.  The driver prints one line per
+error on stderr and ends with a non-zero exit status.  The type checker
+reports every error it finds, the other phases stop at the first.
 
 Usage:
     python payflow.py FILE                       # full pipeline; region defaults to US
@@ -16,12 +17,14 @@ Usage:
     python payflow.py FILE --dump-ast            # print AST after parse, then continue
     python payflow.py FILE --no-typecheck        # stop after parse (Part 1 mode)
     python payflow.py FILE --no-run              # stop after type check; do not execute
+    python payflow.py FILE --signatures          # print what the checker found out about each function
     python payflow.py --help
 
 Exit codes:
     0  every requested phase succeeded
-    1  lex / parse / type / runtime error (single-line message on stderr)
+    1  lex / parse / type / runtime error
     2  usage error
+    3  the type checker let something through that it should have refused
 """
 
 import sys
@@ -29,16 +32,16 @@ from pathlib import Path
 
 from lexer import LexError
 from parser import ParseError, parse
-from type_checker import PayflowTypeError, check as type_check
-from interpreter import Interpreter, RuntimeFault
+from type_checker import PayflowTypeError, check as type_check, signatures
+from interpreter import InternalError, Interpreter, RuntimeFault
 
 
 HELP = """\
-PayFlow — Part 2 driver (lexer + parser + type checker + interpreter)
+PayFlow: lexer, parser, type checker, interpreter
 
 usage:
   python payflow.py FILE [--region CODE] [--dump-ast]
-                         [--no-typecheck] [--no-run]
+                         [--no-typecheck] [--no-run] [--signatures]
   python payflow.py --help
 
 flags:
@@ -48,11 +51,15 @@ flags:
   --dump-ast       Print the parsed AST after parsing, then continue.
   --no-typecheck   Stop after parsing; do not run the type checker.
   --no-run         Stop after type checking; do not execute the program.
+  --signatures     Print the function headers with the currencies the checker
+                   worked out, then stop.  money(a) in two places means the
+                   same currency in both.
 
 exit codes:
   0  accepted
-  1  lex, parse, type, or runtime error (single-line message on stderr)
+  1  lex, parse, type, or runtime error (one line per error on stderr)
   2  usage error
+  3  internal error: the type checker missed something, please report it
 """
 
 
@@ -63,6 +70,7 @@ def _parse_argv(argv):
         "dump_ast": False,
         "no_typecheck": False,
         "no_run": False,
+        "signatures": False,
         "region": "US",
         "help": False,
     }
@@ -78,6 +86,8 @@ def _parse_argv(argv):
             flags["no_typecheck"] = True; i += 1
         elif a == "--no-run":
             flags["no_run"] = True; i += 1
+        elif a == "--signatures":
+            flags["signatures"] = True; i += 1
         elif a == "--region":
             if i + 1 >= len(argv):
                 raise ValueError("--region requires a value")
@@ -113,7 +123,12 @@ def main(argv):
         print(f"error: no such file: {src_path}", file=sys.stderr)
         return 2
 
-    source = src_path.read_text()
+    try:
+        # utf-8-sig: some Windows editors put a mark in front of the text
+        source = src_path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        print(f"error: {src_path} is not a UTF-8 text file", file=sys.stderr)
+        return 2
 
     # ----- phase 1: lex + parse ---------------------------------------------
     try:
@@ -128,9 +143,13 @@ def main(argv):
     # ----- phase 2: type check ----------------------------------------------
     if not flags["no_typecheck"]:
         try:
+            if flags["signatures"]:
+                print("\n".join(signatures(program)))
+                return 0
             type_check(program)
         except PayflowTypeError as e:
-            print(str(e), file=sys.stderr)
+            for error in e.errors:
+                print(str(error), file=sys.stderr)
             return 1
 
     # ----- phase 3: interpret -----------------------------------------------
@@ -152,6 +171,10 @@ def main(argv):
     except RuntimeFault as e:
         print(str(e), file=sys.stderr)
         return 1
+    except InternalError as e:
+        print(f"{e}\nThe type checker should have refused this program. "
+              f"That is a mistake in PayFlow, please report it.", file=sys.stderr)
+        return 3
     return 0
 
 

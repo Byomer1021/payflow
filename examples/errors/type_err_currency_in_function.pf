@@ -1,0 +1,21 @@
+// `add` never says a currency, and `money` alone means "some currency".
+// The checker sees that a and b are added, so they must share one.  This
+// call breaks that and is refused before anything runs.
+//
+// The version of the checker handed in for the course accepted it, and the
+// program stopped in the middle with "internal: arithmetic on money in
+// different currencies".
+
+plan Pro {
+  price: 9.99 USD;
+}
+
+fn add(a: money, b: money) -> money {
+  return a + b;
+}
+
+paywall Checkout {
+  default {
+    show Pro at add(9.99 USD, 2.50 EUR);
+  }
+}

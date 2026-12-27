@@ -1,0 +1,32 @@
+// Records: one value that carries everything a country needs.
+//
+// `Pro.price` reads a field of a plan, `r.vat` a field of a record.
+
+record Region {
+  code:  string;
+  vat:   percent;
+  trial: duration;
+}
+
+plan Pro {
+  price: 199.00 TRY;
+  trial: 7 days;
+}
+
+// What is left after the store has taken its share and the tax is paid.
+fn net(price: money, store: percent, r: Region) -> money {
+  return price split store split r.vat;
+}
+
+fn turkey() -> Region {
+  return Region(code: "TR", vat: 20%, trial: 1 month);
+}
+
+paywall Settlement {
+  when region == turkey().code {
+    show Pro at net(Pro.price, 15%, turkey()) with trial turkey().trial;
+  }
+  default {
+    show Pro at net(Pro.price, 15%, Region(code: "XX", vat: 0%, trial: 7 days));
+  }
+}

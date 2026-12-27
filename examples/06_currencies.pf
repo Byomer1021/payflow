@@ -1,0 +1,42 @@
+// What the type checker finds out about `money`.
+//
+//   python src/payflow.py examples/06_currencies.pf --signatures
+//
+//   fn total(net: money(a), tax: money(a)) -> money(a)
+//   fn withFee(price: money(USD)) -> money(USD)
+//   fn cheaper(x: money(a), y: money(a)) -> money(a)
+//
+// The same letter means the same currency.  `total` adds its amounts, so they
+// have to be in one currency, but any will do.  `withFee` adds a dollar, so it
+// takes dollars.  Nobody had to write that down, and every call is held to it:
+// see errors/type_err_currency_in_function.pf.
+
+plan Pro {
+  price: 9.99 USD;
+  trial: 7 days;
+}
+
+fn total(net: money, tax: money) -> money {
+  return net + tax;
+}
+
+fn withFee(price: money) -> money {
+  return price + 1.00 USD;
+}
+
+fn cheaper(x: money, y: money) -> money {
+  if (x < y) {
+    return x;
+  } else {
+    return y;
+  }
+}
+
+paywall Checkout {
+  when region == "TR" {
+    show Pro at total(166.66 TRY, 33.33 TRY);
+  }
+  default {
+    show Pro at cheaper(withFee(Pro.price), 12.99 USD);
+  }
+}
