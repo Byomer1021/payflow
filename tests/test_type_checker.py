@@ -86,8 +86,6 @@ class TestAccepts(unittest.TestCase):
               return r.vat;
             }
         """)
-        # NB: field-access (r.vat) is not in the parser grammar I wrote;
-        # the test will FAIL if you run it.  See note in the runner below.
 
 
 class TestRefusesCoercion(unittest.TestCase):

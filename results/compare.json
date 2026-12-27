@@ -1,0 +1,27 @@
+{
+ "programs": 20000,
+ "first_seed": 1000000,
+ "regions": 5,
+ "submitted": "7470f02",
+ "course": {
+  "accepted": 5451,
+  "accepted_and_went_wrong": 2185,
+  "reasons": {
+   "arithmetic that the interpreter cannot do": 2107,
+   "a percent above 100": 36,
+   "a function ended without a result": 22,
+   "a plan without a price was shown": 15,
+   "two currencies met": 14,
+   "something was shown that is not a price or a trial": 11
+  }
+ },
+ "v2": {
+  "accepted": 8454,
+  "accepted_and_went_wrong": 0,
+  "reasons": {},
+  "refused": 11546,
+  "refused_and_goes_wrong_if_run_anyway": 6031
+ },
+ "refused_by_course_accepted_by_v2": 3647,
+ "accepted_by_course_refused_by_v2": 644
+}
